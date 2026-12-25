@@ -24,14 +24,14 @@ const BOOK = {
     ["coal","#4d4b59"]
   ],
   pictures: [
-    ["castle","Royal castle"],
-    ["unicorn","Rainbow unicorn"],
-    ["mermaid","Little mermaid cove"],
-    ["picnic","Teddy bear picnic"],
-    ["balloon","Balloon adventure"],
-    ["dino","Dino friends"],
-    ["mushroom","Mushroom cottage"],
-    ["space","Space cat"],
-    ["snowman","Snowy day"]
+    ["castle","Royal castle","ปราสาทเจ้าหญิงเจ้าชาย"],
+    ["unicorn","Rainbow unicorn","ยูนิคอร์นสายรุ้ง"],
+    ["mermaid","Little mermaid cove","นางเงือกน้อยใต้ทะเล"],
+    ["picnic","Teddy bear picnic","ปิกนิกหมีน้อย"],
+    ["balloon","Balloon adventure","บอลลูนผจญภัย"],
+    ["dino","Dino friends","เพื่อนไดโนเสาร์"],
+    ["mushroom","Mushroom cottage","บ้านเห็ดแสนสุข"],
+    ["space","Space cat","แมวอวกาศ"],
+    ["snowman","Snowy day","วันหิมะโปรย"]
   ]
 };

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Quiet pencils</title>
-<meta name="claude:search" content="A relaxing coloring book with nine pictures, including a castle, a unicorn, a mermaid, dinosaurs and a space cat. Drag to shade with a colored pencil or tap an area to scribble it in, with a choice of calming sounds such as water drops, chimes or ocean waves, next to a finished color reference. Lilac desk, white paper, a tray of pencils. Also: coloring book, colouring app, calm game.">
+<meta name="claude:search" content="A relaxing coloring book with nine pictures, including a castle, a unicorn, a mermaid, dinosaurs and a space cat. Drag to shade with a colored pencil or tap an area to scribble it in, with a choice of calming sounds such as water drops, chimes or ocean waves, next to a finished color reference. Opens by asking which sound to play. In English and Thai. Lilac desk, white paper, a tray of pencils. Also: coloring book, colouring app, calm game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
 <style>
@@ -33,7 +33,10 @@ dialog::backdrop{background:#1b0d30a8}
 dialog>div:first-child{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;background:var(--desk)}
 h2{margin:0;font-size:22px;line-height:1.1}
 #listen{width:min(360px,calc(100vw - 24px))}
-#tunes{display:grid;gap:8px}#tunes button{height:52px;font-size:17px}#tunes [aria-pressed=true]{background:#df4350;color:#fff}
+#listen p{margin:0 0 14px}#listen h2{font-size:20px}
+#langs{display:flex;gap:4px;flex:none}#langs button{padding:0 10px;font-size:15px}#langs [aria-pressed=true],#shutListen{background:var(--tray);color:#fff}
+#shutListen{width:100%;height:52px;margin-top:14px;font-size:17px;font-weight:700}
+#tunes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tunes button{height:60px;padding:0 6px;font-size:16px}#listen:focus{outline:none}#tunes [aria-pressed=true]{background:#df4350;color:#fff}
 #shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
 #shelf button{height:auto;padding:0;background:none;display:block;text-align:center;border-radius:6px}
 #shelf img{width:100%;aspect-ratio:1182/1682;display:block;background:#fffefa;border-radius:4px;margin-bottom:6px}
@@ -53,32 +56,49 @@ footer::-webkit-scrollbar{display:none}
 #note.off{opacity:0}
 @media(min-width:744px) and (max-width:930px){#tray{width:100%}#tray button{min-width:0;flex:1}#tray i{left:calc(50% - 15px)}}
 @media(max-width:620px){
-header{padding:6px 10px;gap:6px}h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}header button{padding:0}#more{padding:0 12px;margin-right:auto}#more svg{display:none}#shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+header{padding:6px 8px;gap:4px}h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}header button{padding:0}#more{margin-right:auto;justify-content:center}#more span{display:none}#shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 main{padding:0 8px 8px}#look{display:block}
 aside{display:none;position:fixed;inset:0;z-index:5;width:auto;padding:16px;background:var(--desk)}aside.open{display:flex}
 }
 @media(prefers-reduced-motion:reduce){#tray button,#note{transition:none}}
 </style></head><body>
 <header>
-<h1>Quiet pencils</h1>
-<button id="more"><svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Pictures</button>
+<h1 data-t="app">Quiet pencils</h1>
+<button id="more"><svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span data-t="pictures">Pictures</span></button>
 <button id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/></svg></button>
 <button id="clear" aria-label="New sheet" title="New sheet"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM14 2v5h5"/></svg></button>
 <button id="zoom" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M7 10h6"/><path id="plus" d="M10 7v6"/></svg></button>
 <button id="sound" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8.500a5 5 0 0 1 0 7M19 5.500a9 9 0 0 1 0 13"/><path id="mute" d="m16 9 6 6m0-6-6 6" hidden/></svg></button>
+<button id="lang" lang="th" aria-label="เปลี่ยนเป็นภาษาไทย">ไทย</button>
 <button id="look" aria-label="See the finished picture"><canvas width="126" height="180"></canvas></button>
 </header>
 <main>
-<div id="stage"><div id="paper"><canvas id="paint" role="img" aria-label="Coloring sheet: a princess and a prince in front of a castle"></canvas><img id="lines" alt="" draggable="false"></div><div id="note">Drag to shade. Tap an area to fill it in.</div></div>
-<aside id="ref"><canvas id="done" role="img" aria-label="The finished picture in full color"></canvas><p>Tap a color here to pick up that pencil.</p></aside>
+<div id="stage"><div id="paper"><canvas id="paint" role="img" aria-label="Coloring sheet: a princess and a prince in front of a castle"></canvas><img id="lines" alt="" draggable="false"></div><div id="note" data-t="hint">Drag to shade. Tap an area to fill it in.</div></div>
+<aside id="ref"><canvas id="done" role="img" aria-label="The finished picture in full color"></canvas><p data-t="pickUp">Tap a color here to pick up that pencil.</p></aside>
 </main>
-<dialog id="listen" aria-labelledby="listenT"><div><h2 id="listenT">Coloring sound</h2><button id="shutListen">Done</button></div><div id="tunes"></div></dialog>
-<dialog id="book" aria-labelledby="bookT"><div><h2 id="bookT">Pick a picture</h2><button id="shutBook">Close</button></div><div id="shelf"></div></dialog>
+<dialog id="listen" tabindex="-1" aria-labelledby="listenT"><div><h2 id="listenT" data-t="welcome">Welcome</h2><span id="langs"><button data-l="en" lang="en">English</button><button data-l="th" lang="th">ไทย</button></span></div><p data-t="feelFree">Please feel free to pick a sound you’d like to hear while you color.</p><div id="tunes"></div><button id="shutListen">Start coloring</button></dialog>
+<dialog id="book" aria-labelledby="bookT"><div><h2 id="bookT" data-t="pickPicture">Pick a picture</h2><button id="shutBook" data-t="close">Close</button></div><div id="shelf"></div></dialog>
 <footer><div id="tray"></div></footer>
 <script src="art/pictures.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id), {w:W,h:H}=BOOK, N=W*H;
+/* ---------- Words in English and Thai ---------- */
+const WORDS={
+en:{app:'Quiet pencils',pictures:'Pictures',undo:'Undo',clear:'New sheet',zoomIn:'Zoom in',fit:'Fit to screen',sound:'Sound',look:'See the finished picture',
+  hint:'Drag to shade. Tap an area to fill it in.',pickUp:'Tap a color here to pick up that pencil.',done:'The finished picture in full color',sheet:'Coloring sheet',
+  welcome:'Welcome',soundTitle:'Coloring sound',feelFree:'Please feel free to pick a sound you’d like to hear while you color.',start:'Start coloring',ok:'Done',
+  pickPicture:'Pick a picture',close:'Close',blank:'This sheet is already blank.',fresh:'Fresh sheet. Undo brings your coloring back.',fingers:'Use two fingers to move the paper.',scroll:'Scroll to zoom toward the pointer.',failed:'That picture did not load. Pick it again to retry.',
+  water:'Water drops',chimes:'Chimes',bowl:'Singing bowl',ocean:'Ocean waves',pencil:'Soft pencil',off:'Off',
+  colors:{sky:'Sky blue',cloud:'Pale blue',pink:'Pink',red:'Red',skin:'Peach',yellow:'Yellow',orange:'Orange',honey:'Honey',brown:'Brown',cream:'Cream',spring:'Lime',light:'Light green',leaf:'Dark green',teal:'Teal',blue:'Blue',lav:'Lavender',purple:'Purple',grey:'Grey',coal:'Charcoal',eraser:'Eraser'}},
+th:{app:'ดินสอแสนสงบ',pictures:'รูปภาพ',undo:'ย้อนกลับ',clear:'เริ่มแผ่นใหม่',zoomIn:'ซูมเข้า',fit:'พอดีหน้าจอ',sound:'เสียง',look:'ดูภาพที่ระบายเสร็จแล้ว',
+  hint:'ลากเพื่อระบายสี หรือแตะเพื่อเติมสีทั้งช่อง',pickUp:'แตะสีในภาพนี้เพื่อหยิบดินสอสีนั้น',done:'ภาพตัวอย่างที่ระบายสีเสร็จแล้ว',sheet:'ภาพระบายสี',
+  welcome:'ยินดีต้อนรับ',soundTitle:'เสียงระหว่างระบายสี',feelFree:'เลือกเสียงที่คุณอยากฟังระหว่างระบายสีได้ตามสบายเลย',start:'เริ่มระบายสี',ok:'เสร็จแล้ว',
+  pickPicture:'เลือกรูปภาพ',close:'ปิด',blank:'แผ่นนี้ยังว่างอยู่',fresh:'เริ่มแผ่นใหม่แล้ว กดย้อนกลับเพื่อเรียกภาพเดิมคืนมา',fingers:'ใช้สองนิ้วเพื่อเลื่อนกระดาษ',scroll:'เลื่อนล้อเมาส์เพื่อซูมตรงจุดที่ชี้',failed:'โหลดรูปนี้ไม่สำเร็จ ลองเลือกอีกครั้ง',
+  water:'หยดน้ำ',chimes:'กระดิ่งลม',bowl:'ขันทิเบต',ocean:'คลื่นทะเล',pencil:'ดินสอนุ่มๆ',off:'ปิดเสียง',
+  colors:{sky:'สีฟ้า',cloud:'สีฟ้าอ่อน',pink:'สีชมพู',red:'สีแดง',skin:'สีพีช',yellow:'สีเหลือง',orange:'สีส้ม',honey:'สีน้ำผึ้ง',brown:'สีน้ำตาล',cream:'สีครีม',spring:'สีเขียวมะนาว',light:'สีเขียวอ่อน',leaf:'สีเขียวเข้ม',teal:'สีเขียวอมฟ้า',blue:'สีน้ำเงิน',lav:'สีม่วงอ่อน',purple:'สีม่วง',grey:'สีเทา',coal:'สีเทาเข้ม',eraser:'ยางลบ'}}};
+let lang='en';const say=k=>WORDS[lang][k];
+const title=id=>{const p=BOOK.pictures.find(p=>p[0]===id);return p[lang==='th'?2:1]};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -86,7 +106,7 @@ const rgb=BOOK.pencils.map(p=>[1,3,5].map(i=>parseInt(p[1].slice(i,i+2),16)));
 const ERASER=rgb.length;
 let pencil=clamp(parseInt(store.get('qp-pencil')??2)||0,0,ERASER), tune=store.get('qp-tune')||(store.get('qp-sound')==='off'?'off':'water');
 // Sounds to choose from. A note sound plays one note per 'every' ms of coloring, a flowing one follows the hand.
-const TUNES={water:{name:'Water drops',every:210},chimes:{name:'Chimes',every:300},bowl:{name:'Singing bowl',every:2200},ocean:{name:'Ocean waves',low:380,high:260,vol:.8},pencil:{name:'Soft pencil',low:620,high:300,vol:.36},off:{name:'Off'}};
+const TUNES={water:{every:210},chimes:{every:300},bowl:{every:2200},ocean:{low:380,high:260,vol:.8},pencil:{low:620,high:300,vol:.36},off:{}};
 if(!TUNES[tune])tune='water';
 
 /* ---------- Paper grain: 0 = valley (stays pale), 1 = peak (takes pigment) ---------- */
@@ -309,7 +329,7 @@ function place(){
   const w=stage.clientWidth,h=stage.clientHeight,pw=W*fit*z,ph=H*fit*z;
   tx=pw<=w?(w-pw)/2:clamp(tx,w-pw,0);ty=ph<=h?(h-ph)/2:clamp(ty,h-ph,0);
   paper.style.transform=`translate(${tx}px,${ty}px) scale(${fit*z})`;
-  const out=z>1.05,t=out?'Fit to screen':'Zoom in';$('plus').toggleAttribute('hidden',out);$('plus').style.display=out?'none':'';$('zoom').title=t;$('zoom').setAttribute('aria-label',t);
+  const out=z>1.05,t=say(out?'fit':'zoomIn');$('plus').toggleAttribute('hidden',out);$('plus').style.display=out?'none':'';$('zoom').title=t;$('zoom').setAttribute('aria-label',t);
 }
 function zoomAt(k,x,y){const nz=clamp(z*k,1,6);tx=x-(x-tx)*nz/z;ty=y-(y-ty)*nz/z;z=nz;place()}
 const sizer=new ResizeObserver(()=>{fit=Math.min(stage.clientWidth/W,stage.clientHeight/H);place()});sizer.observe(stage);
@@ -367,11 +387,9 @@ for(const t of ['gesturestart','dblclick'])document.addEventListener(t,e=>e.prev
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- Controls ---------- */
-let noteT;const note=t=>{$('note').textContent=t;$('note').classList.remove('off');clearTimeout(noteT);noteT=setTimeout(hush,2600)};
+let noteT;const note=k=>{$('note').dataset.t=k;$('note').textContent=say(k);$('note').classList.remove('off');clearTimeout(noteT);noteT=setTimeout(hush,2600)};
 const hush=()=>$('note').classList.add('off');
-const names={sky:'Sky blue',cloud:'Pale blue',skin:'Peach',spring:'Lime',light:'Light green',leaf:'Dark green',lav:'Lavender',coal:'Charcoal'};
-const name=k=>names[k]||k[0].toUpperCase()+k.slice(1);
-$('tray').innerHTML=BOOK.pencils.map(([k,c],i)=>`<button data-i="${i}" style="--c:${c}" aria-label="${name(k)}" title="${name(k)}"><i class="body"></i><i class="wood"></i><i class="lead"></i></button>`).join('')+`<button data-i="${ERASER}" aria-label="Eraser" title="Eraser"><i class="tin"></i><i class="rub"></i></button>`;
+$('tray').innerHTML=BOOK.pencils.map(([k,c],i)=>`<button data-i="${i}" style="--c:${c}"><i class="body"></i><i class="wood"></i><i class="lead"></i></button>`).join('')+`<button data-i="${ERASER}" ><i class="tin"></i><i class="rub"></i></button>`;
 function pick(i,scroll){
   pencil=i;store.set('qp-pencil',i);
   for(const b of $('tray').children)b.setAttribute('aria-pressed',+b.dataset.i===i);
@@ -383,20 +401,37 @@ function pick(i,scroll){
 $('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wakeSound();pick(+b.dataset.i)}});
 $('undo').onclick=undo;
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}if(e.key==='Escape')$('ref').classList.remove('open')});
-$('clear').onclick=()=>{if(!map)return;finishFills();if(!px32.some(v=>v>>>24))return note('This sheet is already blank.');remember(0);px32.fill(0);ctx.putImageData(img,0,0);save();note('Fresh sheet. Undo brings your coloring back.')};
-$('zoom').onclick=()=>{if(z>1.05){z=1;place()}else{zoomAt(2.5,stage.clientWidth/2,stage.clientHeight/2);note(matchMedia('(pointer:coarse)').matches?'Use two fingers to move the paper.':'Scroll to zoom toward the pointer.')}};
+$('clear').onclick=()=>{if(!map)return;finishFills();if(!px32.some(v=>v>>>24))return note('blank');remember(0);px32.fill(0);ctx.putImageData(img,0,0);save();note('fresh')};
+$('zoom').onclick=()=>{if(z>1.05){z=1;place()}else{zoomAt(2.5,stage.clientWidth/2,stage.clientHeight/2);note(matchMedia('(pointer:coarse)').matches?'fingers':'scroll')}};
 function setTune(k,play){
   tune=k;store.set('qp-tune',k);const on=k!=='off';
   $('waves').style.display=on?'':'none';$('mute').style.display=on?'none':'';$('mute').removeAttribute('hidden');
-  $('sound').setAttribute('aria-label','Sound: '+TUNES[k].name);
+  $('sound').setAttribute('aria-label',say('sound')+': '+say(k));
   for(const b of $('tunes').children)b.setAttribute('aria-pressed',b.dataset.k===k);
   if(!play)return;
   if(bus)bus.gain.setTargetAtTime(on?1.5:0,ac.currentTime,.03);
   if(on){wakeSound();fillSound(6,1.1)}else quiet?.pause();
 }
-$('tunes').innerHTML=Object.entries(TUNES).map(([k,t])=>`<button data-k="${k}">${t.name}</button>`).join('');
+$('tunes').innerHTML=Object.keys(TUNES).map(k=>`<button data-k="${k}" data-t="${k}"></button>`).join('');
 $('tunes').onclick=e=>{const b=e.target.closest('button');if(b)setTune(b.dataset.k,true)};
-$('sound').onclick=()=>$('listen').showModal();
+// The same panel greets people on opening (first=true) and opens from the speaker button
+function askSound(first){$('listenT').dataset.t=first?'welcome':'soundTitle';$('shutListen').dataset.t=first?'start':'ok';setLang(lang);if(!$('listen').open)$('listen').showModal();$('listen').focus()}
+function setLang(l){
+  lang=l;store.set('qp-lang',l);document.documentElement.lang=l;
+  for(const e of document.querySelectorAll('[data-t]'))e.textContent=say(e.dataset.t);
+  const tip=(e,t)=>{e.title=t;e.setAttribute('aria-label',t)};
+  for(const k of ['undo','clear','look'])tip($(k),say(k));
+  tip($('more'),say('pictures'));$('sound').title=say('sound');$('sound').setAttribute('aria-label',say('sound')+': '+say(tune));
+  done.setAttribute('aria-label',say('done'));if(sheet)paint.setAttribute('aria-label',say('sheet')+': '+title(sheet));
+  for(const b of $('tray').children)tip(b,say('colors')[BOOK.pencils[b.dataset.i]?.[0]||'eraser']);
+  for(const b of $('shelf').children)b.lastChild.textContent=title(b.dataset.id);
+  for(const b of $('langs').children)b.setAttribute('aria-pressed',b.dataset.l===l);
+  const o=l==='th'?'en':'th',b=$('lang');b.textContent=o==='th'?'ไทย':'EN';b.lang=o;tip(b,o==='th'?'เปลี่ยนเป็นภาษาไทย':'Switch to English');
+  place();
+}
+$('lang').onclick=()=>setLang(lang==='th'?'en':'th');
+$('langs').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
+$('sound').onclick=()=>askSound(false);
 $('shutListen').onclick=()=>$('listen').close();
 $('listen').onclick=e=>{if(e.target===$('listen'))$('listen').close()};
 // Safari only unlocks sound from the end of a touch
@@ -438,15 +473,17 @@ async function openPicture(id){
     await restore(id);if(turn!==opening)return;
     start=st;list=li;map=mp;                    // coloring can begin
     store.set('qp-picture',id);
-    paint.setAttribute('aria-label','Coloring sheet: '+BOOK.pictures.find(p=>p[0]===id)[1]);
+    paint.setAttribute('aria-label',say('sheet')+': '+title(id));
     for(const b of $('shelf').children)b.setAttribute('aria-current',b.dataset.id===id);
-  }catch(e){console.error(e);if(turn===opening){sheet=null;note('That picture did not load. Pick it again to retry.')}}
+  }catch(e){console.error(e);if(turn===opening){sheet=null;note('failed')}}
 }
-$('shelf').innerHTML=BOOK.pictures.map(([id,t])=>`<button data-id="${id}"><img src="art/${id}.jpg" alt="" loading="lazy">${t}</button>`).join('');
+$('shelf').innerHTML=BOOK.pictures.map(([id])=>`<button data-id="${id}"><img src="art/${id}.jpg" alt="" loading="lazy"><span></span></button>`).join('');
 $('more').onclick=()=>$('book').showModal();
 $('shutBook').onclick=()=>$('book').close();
 $('book').addEventListener('click',e=>{if(e.target===$('book'))return $('book').close();const b=e.target.closest('[data-id]');if(b){$('book').close();openPicture(b.dataset.id)}});
 pick(pencil,true);setTune(tune);
+lang=store.get('qp-lang')||(/^th/i.test(navigator.language)?'th':'en');
+askSound(true);
 {const last=store.get('qp-picture');openPicture(BOOK.pictures.some(p=>p[0]===last)?last:'castle')}
 }
 </script></body></html>

@@ -7,6 +7,7 @@
 - [ ] No way yet to save a finished page as an image.
 - [ ] Coloring stays in one browser. Decide whether iPad and iPhone should sync.
 - [ ] More pictures (optional).
+- [ ] Have a Thai speaker check the wording, including the Thai app name (ดินสอแสนสงบ).
 - [ ] README still has only the title.
 
 ## 2026-12-25: first version
@@ -26,3 +27,7 @@
 3. Soft brushing plus a small note: owner asked for water drops or another therapeutic sound.
 4. Sound menu with water drops as default: approved, "keep it like that for now".
 5. Soft pencil made quieter and deeper. Not yet confirmed.
+
+## Later the same day: welcome panel and Thai
+- A welcome panel invites people to pick a sound every time the app opens. It also gives the first tap that iPads need before sound can play.
+- English and Thai, switched from the welcome panel or the top bar. First visit follows the device language, then the choice is remembered.

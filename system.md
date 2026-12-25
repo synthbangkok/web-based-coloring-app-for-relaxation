@@ -16,12 +16,14 @@
 - **Pencil look:** color is laid on a random paper grain. The reference picture is drawn with the same pencils. Tapping it picks that pencil.
 - **Input:** one finger colors, two fingers zoom and pan. Apple Pencil uses pressure. Touch is ignored for coloring for 15 s after the Pencil was used (palm rejection).
 - **Sound:** made live with Web Audio, no recordings. Settings are in `TUNES` and `NOTES`. Sound is unlocked at the end of a touch, and set as media playback so iOS silent mode should not mute it.
-- **Saving:** coloring is in IndexedDB (`quiet-pencils`, one entry per picture id). Last pencil, sound and picture are in localStorage. This is per browser and does not sync.
+- **Languages:** all words are in `WORDS` (`en`, `th`) in `index.html`. Picture titles are in `art/pictures.js`. Elements with `data-t` get their text from there.
+- **Welcome panel:** `askSound(true)` runs on every opening. The speaker button opens the same panel.
+- **Saving:** coloring is in IndexedDB (`quiet-pencils`, one entry per picture id). Last pencil, sound, language and picture are in localStorage. This is per browser and does not sync.
 
 ## Add a picture
 1. Add a scene to `tools/scenes.js`.
 2. In an empty work folder, run `render_scenes.js`, then `build_scenes.py` (usage is at the top of each file).
-3. Add its id and title to `art/pictures.js`.
+3. Add its id, English title and Thai title to `art/pictures.js`.
 
 Never rename a picture id: saved coloring depends on it. Keep pencil order, and add new pencils at the end: pictures store pencil numbers.
 
