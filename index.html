@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Quiet pencils</title>
-<meta name="claude:search" content="A relaxing coloring book with nine pictures, including a castle, a unicorn, a mermaid, dinosaurs and a space cat. Drag to shade with a colored pencil or tap an area to scribble it in, with pencil-on-paper sounds, next to a finished color reference. Lilac desk, white paper, a tray of pencils. Also: coloring book, colouring app, calm game.">
+<meta name="claude:search" content="A relaxing coloring book with nine pictures, including a castle, a unicorn, a mermaid, dinosaurs and a space cat. Drag to shade with a colored pencil or tap an area to scribble it in, with a choice of calming sounds such as water drops, chimes or ocean waves, next to a finished color reference. Lilac desk, white paper, a tray of pencils. Also: coloring book, colouring app, calm game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
 <style>
@@ -28,10 +28,12 @@ aside p{margin:0;font-size:15px;text-align:center}
 #look{display:none;padding:0;width:44px;height:60px;background:none;border-radius:4px}
 #look canvas{width:42px;height:60px;border-radius:4px;display:block}
 #more{display:flex;align-items:center;gap:8px}
-#book{border:0;padding:0 20px 24px;width:min(820px,calc(100vw - 24px));max-height:86vh;border-radius:18px;background:var(--desk);color:var(--ink);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#book::backdrop{background:#1b0d30a8}
-#book>div:first-child{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;background:var(--desk)}
+#book,#listen{border:0;padding:0 20px 24px;width:min(820px,calc(100vw - 24px));max-height:86vh;border-radius:18px;background:var(--desk);color:var(--ink);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+dialog::backdrop{background:#1b0d30a8}
+dialog>div:first-child{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;background:var(--desk)}
 h2{margin:0;font-size:22px;line-height:1.1}
+#listen{width:min(360px,calc(100vw - 24px))}
+#tunes{display:grid;gap:8px}#tunes button{height:52px;font-size:17px}#tunes [aria-pressed=true]{background:#df4350;color:#fff}
 #shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
 #shelf button{height:auto;padding:0;background:none;display:block;text-align:center;border-radius:6px}
 #shelf img{width:100%;aspect-ratio:1182/1682;display:block;background:#fffefa;border-radius:4px;margin-bottom:6px}
@@ -51,7 +53,7 @@ footer::-webkit-scrollbar{display:none}
 #note.off{opacity:0}
 @media(min-width:744px) and (max-width:930px){#tray{width:100%}#tray button{min-width:0;flex:1}#tray i{left:calc(50% - 15px)}}
 @media(max-width:620px){
-header{padding:6px 10px;gap:6px}h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}header button{padding:0}#more{padding:0 12px;margin-right:auto}#shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+header{padding:6px 10px;gap:6px}h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}header button{padding:0}#more{padding:0 12px;margin-right:auto}#more svg{display:none}#shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 main{padding:0 8px 8px}#look{display:block}
 aside{display:none;position:fixed;inset:0;z-index:5;width:auto;padding:16px;background:var(--desk)}aside.open{display:flex}
 }
@@ -63,13 +65,14 @@ aside{display:none;position:fixed;inset:0;z-index:5;width:auto;padding:16px;back
 <button id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/></svg></button>
 <button id="clear" aria-label="New sheet" title="New sheet"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM14 2v5h5"/></svg></button>
 <button id="zoom" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M7 10h6"/><path id="plus" d="M10 7v6"/></svg></button>
-<button id="sound" aria-label="Pencil sound" title="Pencil sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8.500a5 5 0 0 1 0 7M19 5.500a9 9 0 0 1 0 13"/><path id="mute" d="m16 9 6 6m0-6-6 6" hidden/></svg></button>
+<button id="sound" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8.500a5 5 0 0 1 0 7M19 5.500a9 9 0 0 1 0 13"/><path id="mute" d="m16 9 6 6m0-6-6 6" hidden/></svg></button>
 <button id="look" aria-label="See the finished picture"><canvas width="126" height="180"></canvas></button>
 </header>
 <main>
 <div id="stage"><div id="paper"><canvas id="paint" role="img" aria-label="Coloring sheet: a princess and a prince in front of a castle"></canvas><img id="lines" alt="" draggable="false"></div><div id="note">Drag to shade. Tap an area to fill it in.</div></div>
 <aside id="ref"><canvas id="done" role="img" aria-label="The finished picture in full color"></canvas><p>Tap a color here to pick up that pencil.</p></aside>
 </main>
+<dialog id="listen" aria-labelledby="listenT"><div><h2 id="listenT">Coloring sound</h2><button id="shutListen">Done</button></div><div id="tunes"></div></dialog>
 <dialog id="book" aria-labelledby="bookT"><div><h2 id="bookT">Pick a picture</h2><button id="shutBook">Close</button></div><div id="shelf"></div></dialog>
 <footer><div id="tray"></div></footer>
 <script src="art/pictures.js"></script>
@@ -81,7 +84,10 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const rgb=BOOK.pencils.map(p=>[1,3,5].map(i=>parseInt(p[1].slice(i,i+2),16)));
 const ERASER=rgb.length;
-let pencil=clamp(parseInt(store.get('qp-pencil')??2)||0,0,ERASER), soundOn=store.get('qp-sound')!=='off';
+let pencil=clamp(parseInt(store.get('qp-pencil')??2)||0,0,ERASER), tune=store.get('qp-tune')||(store.get('qp-sound')==='off'?'off':'water');
+// Sounds to choose from. A note sound plays one note per 'every' ms of coloring, a flowing one follows the hand.
+const TUNES={water:{name:'Water drops',every:210},chimes:{name:'Chimes',every:300},bowl:{name:'Singing bowl',every:2200},ocean:{name:'Ocean waves',low:380,high:260,vol:.8},pencil:{name:'Soft pencil',low:1000,high:700,vol:.8},off:{name:'Off'}};
+if(!TUNES[tune])tune='water';
 
 /* ---------- Paper grain: 0 = valley (stays pale), 1 = peak (takes pigment) ---------- */
 const T=256, grain=new Float32Array(T*T);
@@ -130,8 +136,8 @@ function dab(cx,cy,r,p,area,c){
 const show=(b)=>{if(b[2]>=b[0])ctx.putImageData(img,0,0,b[0],b[1],b[2]-b[0]+1,b[3]-b[1]+1)};
 const grow=(b,c)=>{b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[2]);b[3]=Math.max(b[3],c[3])};
 
-/* ---------- Pencil sound, made live from filtered noise ---------- */
-let ac,noise,out,bus,rub,rubTone,rubLevel=0,quiet;
+/* ---------- Sound, all made live ---------- */
+let ac,noise,out,bus,room,rub,rubTone,rubLevel=0,quiet;
 // iPhone and iPad mute web audio in silent mode unless the page counts as media playback.
 // Newer versions have a setting for it; older ones need a (silent) sound file kept playing.
 function asMedia(){
@@ -146,7 +152,7 @@ function asMedia(){
   if(quiet.paused)quiet.play().catch(()=>{});
 }
 function wakeSound(){
-  if(!soundOn)return;
+  if(tune==='off')return;
   asMedia();
   if(!ac){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -163,7 +169,12 @@ function wakeSound(){
     out=ac.createGain();out.gain.value=.9;
     const hp=f('highpass',260,.5),lp=f('lowpass',2600,.4),lp2=f('lowpass',4200,.4);
     bus=ac.createGain();bus.gain.value=1.5;
-    out.connect(hp).connect(lp).connect(lp2).connect(bus).connect(ac.destination);
+    const soft=ac.createDynamicsCompressor();soft.threshold.value=-14;soft.ratio.value=6;
+    out.connect(hp).connect(lp).connect(lp2).connect(bus).connect(soft).connect(ac.destination);
+    // The gentle echo of a quiet, tiled room
+    const len=ac.sampleRate*1.8|0,ir=ac.createBuffer(2,len,ac.sampleRate);
+    for(let ch=0;ch<2;ch++){const r=ir.getChannelData(ch);let y=0;for(let i=0;i<len;i++){y+=((Math.random()*2-1)-y)*.3;r[i]=y*Math.exp(-i/len*6)}}
+    room=ac.createConvolver();room.buffer=ir;const wet=ac.createGain();wet.gain.value=.5;room.connect(wet).connect(bus);
     [rub,rubTone]=voice();
   }
   if(ac.state!=='running')ac.resume().catch(()=>{});
@@ -175,41 +186,59 @@ function voice(stopAt){
   s.connect(t).connect(g).connect(out);s.start(0,Math.random()*2.5);if(stopAt)s.stop(stopAt);
   return [g.gain,t.frequency,s];
 }
-// One back-and-forth scribble; stroke n matches band n of the fill animation
-function scribble(n,secs,erase){
-  if(!soundOn||!ac)return;
-  const t0=ac.currentTime+.01,d=secs/n,[g,f]=voice(t0+secs+.3);
-  g.setValueAtTime(0,t0);
-  for(let i=0;i<n;i++){                         // each stroke swells and fades like a breath
+// One soft tone: pitch slides from f to f2, then it fades away
+function tone(t,f,f2,slide,v,len,attack=.006){
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(f2,t+slide);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g);g.connect(bus);g.connect(room);o.start(t);o.stop(t+len+.05);
+}
+// Notes wander up and down a scale where every note fits with the others
+const scale=[1,1.125,1.25,1.5,1.6875,2];let rung=2,lastNote=-1e9;
+const NOTES={
+  water(t,v){const f=430*scale[rung]*(.97+Math.random()*.06);tone(t,f,f*1.75,.075,.34*v,.17);if(Math.random()<.35)tone(t+.085,f*1.35,f*2.3,.05,.12*v,.11)},
+  chimes(t,v){const f=523.25*scale[rung];tone(t,f,f,0,.18*v,1.3);tone(t,f*2,f*2,0,.025*v,.6);tone(t,f*5.4,f*5.4,0,.006*v,.09)},
+  bowl(t,v){const f=174.6*scale[rung];for(const [k,a,len] of [[1,.15,5],[1.006,.1,5],[2.71,.045,3.2],[2.722,.03,3.2],[5.1,.008,1.5]])tone(t,f*k,f*k,0,a*v,len,.05)}
+};
+function playNote(t,v=1){
+  rung=clamp(rung+[-2,-1,1,2][Math.random()*4|0],0,5);lastNote=performance.now()+(t-ac.currentTime)*1000;
+  NOTES[tune](t,v*(.75+Math.random()*.35)*(pencil===ERASER?.6:1));
+}
+// The sound of a tapped area filling in, over 'secs' seconds
+function fillSound(n,secs,erase){
+  if(tune==='off'||!ac)return;
+  const t0=ac.currentTime+.01,T=TUNES[tune];
+  if(T.every){for(let t=0;t<secs-.1||t===0;t+=T.every/1000*(.8+Math.random()*.6))playNote(t0+t,t?.7:1);return}
+  if(tune==='ocean'){                           // one wave rolls in and out
+    const end=secs+1.6,[g,f]=voice(t0+end+.1);
+    g.setValueAtTime(0,t0);g.linearRampToValueAtTime(.85,t0+end*.4);g.linearRampToValueAtTime(.3,t0+end*.7);g.linearRampToValueAtTime(0,t0+end);
+    f.setValueAtTime(320,t0);f.linearRampToValueAtTime(760,t0+end*.4);f.linearRampToValueAtTime(300,t0+end);return;
+  }
+  const d=secs/n,[g,f]=voice(t0+secs+.3);g.setValueAtTime(0,t0);
+  for(let i=0;i<n;i++){                         // pencil: each stroke swells and fades like a breath
     const t=t0+i*d,v=(erase?.5:.8)*(.85+Math.random()*.25)*(i%2?.8:1);
     f.setTargetAtTime((erase?650:i%2?1500:1150)*(.95+Math.random()*.1),t,d*.25);
     g.linearRampToValueAtTime(v*.8,t+d*.3);g.linearRampToValueAtTime(v,t+d*.5);g.linearRampToValueAtTime(v*.8,t+d*.7);g.linearRampToValueAtTime(v*.22,t+d);
   }
   g.linearRampToValueAtTime(0,t0+secs+.15);
-  if(!erase)chime(t0);
-}
-// A tiny thumb-piano note, wandering up and down a scale where every note fits
-const scale=[523.25,587.33,659.25,783.99,880,1046.5];let step5=2;
-function chime(t){
-  step5=clamp(step5+[-2,-1,1,2][Math.random()*4|0],0,5);
-  for(const [k,v,len] of [[1,.09,1.1],[2,.018,.5],[5.4,.006,.09]]){
-    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=scale[step5]*k;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
-    o.connect(g).connect(bus);o.start(t);o.stop(t+len+.05);
-  }
 }
 let rubbing=0;
 function rubLoop(){
   if(!ac)return rubbing=0;
   rub.setTargetAtTime(rubLevel,ac.currentTime,.045);
-  rubLevel*=.9;if(rubLevel<.002){rubLevel=0;rub.setTargetAtTime(0,ac.currentTime,.02);return rubbing=0}
+  rubLevel*=tune==='ocean'?.96:.9;if(rubLevel<.002){rubLevel=0;rub.setTargetAtTime(0,ac.currentTime,.02);return rubbing=0}
   rubbing=requestAnimationFrame(rubLoop);
 }
 function rubAt(speed,p){                        // speed in screen px per ms
-  if(!soundOn||!ac)return;
-  const s=clamp(speed/1.6,0,1),er=pencil===ERASER;
-  rubLevel=Math.max(rubLevel,(er?.5:.8)*(s>.01?.35+.65*Math.sqrt(s):0)*(.6+p*.5));
-  rubTone.setTargetAtTime(er?600+200*s:1000+700*s,ac.currentTime,.09);
+  if(tune==='off'||!ac)return;
+  const T=TUNES[tune],s=clamp(speed/1.6,0,1);
+  if(T.every){                                  // quicker hands make slightly quicker notes
+    if(s>.01&&performance.now()-lastNote>T.every*(1.35-.45*s)*(.85+Math.random()*.4))playNote(ac.currentTime+.005,.6+.5*p);
+    return;
+  }
+  const er=pencil===ERASER;
+  rubLevel=Math.max(rubLevel,T.vol*(er?.65:1)*(s>.01?.35+.65*Math.sqrt(s):0)*(.6+p*.5));
+  rubTone.setTargetAtTime((T.low+T.high*s)*(er?.65:1),ac.currentTime,tune==='ocean'?.3:.09);
   if(!rubbing)rubLoop();
 }
 
@@ -254,7 +283,7 @@ function fill(a){
   const P=pixels(a),c=pencil,n=P.length;let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
   for(const i of P){const x=i%W,y=i/W|0,u=x*-DY+y*DX,v=x*DX+y*DY;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}
   const bands=clamp(Math.round((u1-u0)/45),3,14),secs=bands*.17,B=240;
-  scribble(bands,secs,c===ERASER);
+  fillSound(bands,secs,c===ERASER);
   // Each pixel gets the moment the pencil reaches it, zigzagging across the area
   const when=new Uint8Array(n),count=new Uint32Array(B+1);
   P.forEach((i,k)=>{
@@ -356,10 +385,22 @@ $('undo').onclick=undo;
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}if(e.key==='Escape')$('ref').classList.remove('open')});
 $('clear').onclick=()=>{if(!map)return;finishFills();if(!px32.some(v=>v>>>24))return note('This sheet is already blank.');remember(0);px32.fill(0);ctx.putImageData(img,0,0);save();note('Fresh sheet. Undo brings your coloring back.')};
 $('zoom').onclick=()=>{if(z>1.05){z=1;place()}else{zoomAt(2.5,stage.clientWidth/2,stage.clientHeight/2);note(matchMedia('(pointer:coarse)').matches?'Use two fingers to move the paper.':'Scroll to zoom toward the pointer.')}};
-const drawSound=()=>{$('sound').setAttribute('aria-pressed',soundOn);$('waves').style.display=soundOn?'':'none';$('mute').style.display=soundOn?'none':'';$('mute').removeAttribute('hidden')};
+function setTune(k,play){
+  tune=k;store.set('qp-tune',k);const on=k!=='off';
+  $('waves').style.display=on?'':'none';$('mute').style.display=on?'none':'';$('mute').removeAttribute('hidden');
+  $('sound').setAttribute('aria-label','Sound: '+TUNES[k].name);
+  for(const b of $('tunes').children)b.setAttribute('aria-pressed',b.dataset.k===k);
+  if(!play)return;
+  if(bus)bus.gain.setTargetAtTime(on?1.5:0,ac.currentTime,.03);
+  if(on){wakeSound();fillSound(6,1.1)}else quiet?.pause();
+}
+$('tunes').innerHTML=Object.entries(TUNES).map(([k,t])=>`<button data-k="${k}">${t.name}</button>`).join('');
+$('tunes').onclick=e=>{const b=e.target.closest('button');if(b)setTune(b.dataset.k,true)};
+$('sound').onclick=()=>$('listen').showModal();
+$('shutListen').onclick=()=>$('listen').close();
+$('listen').onclick=e=>{if(e.target===$('listen'))$('listen').close()};
 // Safari only unlocks sound from the end of a touch
 for(const t of ['touchend','pointerup','click'])document.addEventListener(t,wakeSound,true);
-$('sound').onclick=()=>{soundOn=!soundOn;store.set('qp-sound',soundOn?'on':'off');drawSound();if(soundOn){wakeSound();if(out)out.gain.value=.9;scribble(3,.6)}else{if(out)out.gain.value=0;quiet?.pause()}};
 $('look').onclick=()=>$('ref').classList.add('open');
 $('ref').addEventListener('click',e=>{
   if(e.target===done){
@@ -405,7 +446,7 @@ $('shelf').innerHTML=BOOK.pictures.map(([id,t])=>`<button data-id="${id}"><img s
 $('more').onclick=()=>$('book').showModal();
 $('shutBook').onclick=()=>$('book').close();
 $('book').addEventListener('click',e=>{if(e.target===$('book'))return $('book').close();const b=e.target.closest('[data-id]');if(b){$('book').close();openPicture(b.dataset.id)}});
-pick(pencil,true);drawSound();
+pick(pencil,true);setTune(tune);
 {const last=store.get('qp-picture');openPicture(BOOK.pictures.some(p=>p[0]===last)?last:'castle')}
 }
 </script></body></html>
