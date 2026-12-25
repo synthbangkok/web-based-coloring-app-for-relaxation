@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Quiet pencils</title>
-<meta name="claude:search" content="A relaxing coloring page with a prince, a princess and a castle. Drag to shade with a colored pencil or tap an area to scribble it in, with pencil-on-paper sounds, next to a finished color reference. Lilac desk, white paper, a tray of pencils. Also: coloring book, colouring app, calm game.">
+<meta name="claude:search" content="A relaxing coloring book with nine pictures, including a castle, a unicorn, a mermaid, dinosaurs and a space cat. Drag to shade with a colored pencil or tap an area to scribble it in, with pencil-on-paper sounds, next to a finished color reference. Lilac desk, white paper, a tray of pencils. Also: coloring book, colouring app, calm game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap">
 <style>
@@ -15,7 +15,7 @@ body{margin:0;display:flex;flex-direction:column;background:var(--desk);color:va
 button{font:inherit;color:inherit;border:0;background:var(--btn);cursor:pointer;min-width:44px;height:44px;border-radius:12px;padding:0 12px;display:grid;place-items:center;touch-action:manipulation}
 button:focus-visible{outline:3px solid #df4350;outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 header{display:flex;align-items:center;gap:8px;padding:10px 16px}
 h1{font-size:24px;line-height:1.05;margin:0 auto 0 0;font-weight:700}
 main{flex:1;min-height:0;display:flex;gap:20px;padding:0 16px 12px}
@@ -27,6 +27,15 @@ aside canvas{width:100%;max-height:calc(100% - 60px);object-fit:contain;cursor:p
 aside p{margin:0;font-size:15px;text-align:center}
 #look{display:none;padding:0;width:44px;height:60px;background:none;border-radius:4px}
 #look canvas{width:42px;height:60px;border-radius:4px;display:block}
+#more{display:flex;align-items:center;gap:8px}
+#book{border:0;padding:0 20px 24px;width:min(820px,calc(100vw - 24px));max-height:86vh;border-radius:18px;background:var(--desk);color:var(--ink);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#book::backdrop{background:#1b0d30a8}
+#book>div:first-child{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;background:var(--desk)}
+h2{margin:0;font-size:22px;line-height:1.1}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+#shelf button{height:auto;padding:0;background:none;display:block;text-align:center;border-radius:6px}
+#shelf img{width:100%;aspect-ratio:1182/1682;display:block;background:#fffefa;border-radius:4px;margin-bottom:6px}
+#shelf [aria-current=true] img{outline:4px solid #df4350}
 footer{background:var(--tray);height:108px;overflow:auto hidden;scrollbar-width:none;flex:none}
 footer::-webkit-scrollbar{display:none}
 #tray{display:flex;width:max-content;margin:auto;padding:0 12px;height:100%}
@@ -42,7 +51,7 @@ footer::-webkit-scrollbar{display:none}
 #note.off{opacity:0}
 @media(min-width:744px) and (max-width:930px){#tray{width:100%}#tray button{min-width:0;flex:1}#tray i{left:calc(50% - 15px)}}
 @media(max-width:620px){
-header{padding:6px 10px;gap:6px}h1{font-size:19px}header button{padding:0}
+header{padding:6px 10px;gap:6px}h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}header button{padding:0}#more{padding:0 12px;margin-right:auto}#shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
 main{padding:0 8px 8px}#look{display:block}
 aside{display:none;position:fixed;inset:0;z-index:5;width:auto;padding:16px;background:var(--desk)}aside.open{display:flex}
 }
@@ -50,6 +59,7 @@ aside{display:none;position:fixed;inset:0;z-index:5;width:auto;padding:16px;back
 </style></head><body>
 <header>
 <h1>Quiet pencils</h1>
+<button id="more"><svg viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Pictures</button>
 <button id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/></svg></button>
 <button id="clear" aria-label="New sheet" title="New sheet"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM14 2v5h5"/></svg></button>
 <button id="zoom" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M7 10h6"/><path id="plus" d="M10 7v6"/></svg></button>
@@ -60,15 +70,16 @@ aside{display:none;position:fixed;inset:0;z-index:5;width:auto;padding:16px;back
 <div id="stage"><div id="paper"><canvas id="paint" role="img" aria-label="Coloring sheet: a princess and a prince in front of a castle"></canvas><img id="lines" alt="" draggable="false"></div><div id="note">Drag to shade. Tap an area to fill it in.</div></div>
 <aside id="ref"><canvas id="done" role="img" aria-label="The finished picture in full color"></canvas><p>Tap a color here to pick up that pencil.</p></aside>
 </main>
+<dialog id="book" aria-labelledby="bookT"><div><h2 id="bookT">Pick a picture</h2><button id="shutBook">Close</button></div><div id="shelf"></div></dialog>
 <footer><div id="tray"></div></footer>
-<script src="art.js"></script>
+<script src="art/pictures.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id), {w:W,h:H}=ART, N=W*H;
+const $=id=>document.getElementById(id), {w:W,h:H}=BOOK, N=W*H;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-const rgb=ART.pencils.map(p=>[1,3,5].map(i=>parseInt(p[1].slice(i,i+2),16)));
+const rgb=BOOK.pencils.map(p=>[1,3,5].map(i=>parseInt(p[1].slice(i,i+2),16)));
 const ERASER=rgb.length;
 let pencil=clamp(parseInt(store.get('qp-pencil')??2)||0,0,ERASER), soundOn=store.get('qp-sound')!=='off';
 
@@ -120,12 +131,25 @@ const show=(b)=>{if(b[2]>=b[0])ctx.putImageData(img,0,0,b[0],b[1],b[2]-b[0]+1,b[
 const grow=(b,c)=>{b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[2]);b[3]=Math.max(b[3],c[3])};
 
 /* ---------- Pencil sound, made live from filtered noise ---------- */
-let ac,noise,out,rub,rubTone,rubLevel=0;
+let ac,noise,out,rub,rubTone,rubLevel=0,quiet;
+// iPhone and iPad mute web audio in silent mode unless the page counts as media playback.
+// Newer versions have a setting for it; older ones need a (silent) sound file kept playing.
+function asMedia(){
+  try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch{}
+  if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)||!navigator.maxTouchPoints)return;
+  if(!quiet){
+    const n=8000,d=new DataView(new ArrayBuffer(44+n)),s=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+    s(0,'RIFF');d.setUint32(4,36+n,true);s(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);s(36,'data');d.setUint32(40,n,true);
+    for(let i=0;i<n;i++)d.setUint8(44+i,128);
+    quiet=new Audio(URL.createObjectURL(new Blob([d],{type:'audio/wav'})));quiet.loop=true;
+  }
+  if(quiet.paused)quiet.play().catch(()=>{});
+}
 function wakeSound(){
   if(!soundOn)return;
+  asMedia();
   if(!ac){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
     ac=new AC();
     const n=ac.sampleRate*3;noise=ac.createBuffer(1,n,ac.sampleRate);
     const d=noise.getChannelData(0);let e=0,slow=0;
@@ -136,8 +160,9 @@ function wakeSound(){
     }
     const f=(type,freq,q,g)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=freq;b.Q.value=q;b.gain.value=g||0;return b};
     out=ac.createGain();out.gain.value=.9;
-    const hp=f('highpass',500,.5),body=f('peaking',900,.8,5),lp=f('lowpass',7000,.5);
-    out.connect(hp).connect(body).connect(lp).connect(ac.destination);
+    const hp=f('highpass',500,.5),body=f('peaking',900,.8,5),lp=f('lowpass',8000,.5),warm=f('peaking',1900,.7,4),push=ac.createGain(),soft=ac.createWaveShaper();
+    push.gain.value=2.2;soft.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*1.6)*.95); // loud, but never harsh clipping
+    out.connect(hp).connect(body).connect(warm).connect(lp).connect(push).connect(soft).connect(ac.destination);
     [rub,rubTone]=voice();
   }
   if(ac.state!=='running')ac.resume().catch(()=>{});
@@ -165,13 +190,13 @@ let rubbing=0;
 function rubLoop(){
   if(!ac)return rubbing=0;
   rub.setTargetAtTime(rubLevel,ac.currentTime,.018);
-  rubLevel*=.8;if(rubLevel<.002){rubLevel=0;rub.setTargetAtTime(0,ac.currentTime,.02);return rubbing=0}
+  rubLevel*=.85;if(rubLevel<.002){rubLevel=0;rub.setTargetAtTime(0,ac.currentTime,.02);return rubbing=0}
   rubbing=requestAnimationFrame(rubLoop);
 }
 function rubAt(speed,p){                        // speed in screen px per ms
   if(!soundOn||!ac)return;
   const s=clamp(speed/1.6,0,1),er=pencil===ERASER;
-  rubLevel=Math.max(rubLevel,(er?.4:.7)*Math.sqrt(s)*(.6+p*.5));
+  rubLevel=Math.max(rubLevel,(er?.45:.75)*(s>.01?.3+.7*Math.sqrt(s):0)*(.6+p*.5));
   rubTone.setTargetAtTime(er?800+500*s:1900+2200*s,ac.currentTime,.03);
   if(!rubbing)rubLoop();
 }
@@ -186,17 +211,24 @@ function remember(a){
   $('undo').disabled=false;
 }
 function undo(){
-  if(pen)return;
+  if(pen||!map)return;
   finishFills();const s=past.pop();if(!s)return;bytes-=s.old.length;
   if(s.a)pixels(s.a).forEach((i,k)=>px32[i]=s.old[k]);else px32.set(s.old);
   ctx.putImageData(img,0,0);$('undo').disabled=!past.length;save();
 }
 const db=new Promise(ok=>{try{const r=indexedDB.open('quiet-pencils',1);r.onupgradeneeded=()=>r.result.createObjectStore('sheets');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch{ok(null)}});
-let saveT;
-function save(now){clearTimeout(saveT);saveT=setTimeout(()=>paint.toBlob(async b=>{const d=await db;try{d?.transaction('sheets','readwrite').objectStore('sheets').put(b,'castle')}catch{}}),now===true?0:700)}
-async function restore(){
+let saveT,dirty=false,saved=Promise.resolve(),sheet=null;   // sheet = id of the open picture
+function flush(){
+  clearTimeout(saveT);if(!dirty)return saved;dirty=false;const id=sheet;
+  return saved=new Promise(ok=>paint.toBlob(async b=>{
+    const d=await db;if(!d||!b)return ok();
+    try{const t=d.transaction('sheets','readwrite');t.objectStore('sheets').put(b,id);t.oncomplete=t.onerror=t.onabort=()=>ok()}catch{ok()}
+  }));
+}
+function save(){dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,700)}
+async function restore(id){
   const d=await db;if(!d)return;
-  const b=await new Promise(ok=>{try{const r=d.transaction('sheets').objectStore('sheets').get('castle');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch{ok()}});
+  const b=await new Promise(ok=>{try{const r=d.transaction('sheets').objectStore('sheets').get(id);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch{ok()}});
   if(!b)return;
   const u=URL.createObjectURL(b);
   try{ctx.drawImage(await load(u),0,0);img=ctx.getImageData(0,0,W,H);px=img.data;px32=new Uint32Array(px.buffer)}catch{}
@@ -298,50 +330,70 @@ let noteT;const note=t=>{$('note').textContent=t;$('note').classList.remove('off
 const hush=()=>$('note').classList.add('off');
 const names={sky:'Sky blue',cloud:'Pale blue',skin:'Peach',spring:'Lime',light:'Light green',leaf:'Dark green',lav:'Lavender',coal:'Charcoal'};
 const name=k=>names[k]||k[0].toUpperCase()+k.slice(1);
-$('tray').innerHTML=ART.pencils.map(([k,c],i)=>`<button data-i="${i}" style="--c:${c}" aria-label="${name(k)}" title="${name(k)}"><i class="body"></i><i class="wood"></i><i class="lead"></i></button>`).join('')+`<button data-i="${ERASER}" aria-label="Eraser" title="Eraser"><i class="tin"></i><i class="rub"></i></button>`;
+$('tray').innerHTML=BOOK.pencils.map(([k,c],i)=>`<button data-i="${i}" style="--c:${c}" aria-label="${name(k)}" title="${name(k)}"><i class="body"></i><i class="wood"></i><i class="lead"></i></button>`).join('')+`<button data-i="${ERASER}" aria-label="Eraser" title="Eraser"><i class="tin"></i><i class="rub"></i></button>`;
 function pick(i,scroll){
   pencil=i;store.set('qp-pencil',i);
   for(const b of $('tray').children)b.setAttribute('aria-pressed',+b.dataset.i===i);
   if(scroll){const b=$('tray').children[i],f=b.closest('footer');f.scrollTo({left:b.offsetLeft-f.clientWidth/2+22,behavior:calm?'auto':'smooth'})}
-  const c=i===ERASER?'#f7a3b4':ART.pencils[i][1];
+  const c=i===ERASER?'#f7a3b4':BOOK.pencils[i][1];
   const s=`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="M2 30 5 20 23 2l7 7L12 27z" fill="${c}" stroke="#33234a" stroke-width="1.500"/><path d="M2 30 5 20l7 7z" fill="#efcf9f" stroke="#33234a" stroke-width="1.500"/></svg>`;
   stage.style.cursor=`url("data:image/svg+xml,${encodeURIComponent(s)}") 2 30, crosshair`;
 }
 $('tray').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wakeSound();pick(+b.dataset.i)}});
 $('undo').onclick=undo;
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}if(e.key==='Escape')$('ref').classList.remove('open')});
-$('clear').onclick=()=>{finishFills();if(!px32.some(v=>v>>>24))return note('This sheet is already blank.');remember(0);px32.fill(0);ctx.putImageData(img,0,0);save();note('Fresh sheet. Undo brings your coloring back.')};
+$('clear').onclick=()=>{if(!map)return;finishFills();if(!px32.some(v=>v>>>24))return note('This sheet is already blank.');remember(0);px32.fill(0);ctx.putImageData(img,0,0);save();note('Fresh sheet. Undo brings your coloring back.')};
 $('zoom').onclick=()=>{if(z>1.05){z=1;place()}else{zoomAt(2.5,stage.clientWidth/2,stage.clientHeight/2);note(matchMedia('(pointer:coarse)').matches?'Use two fingers to move the paper.':'Scroll to zoom toward the pointer.')}};
 const drawSound=()=>{$('sound').setAttribute('aria-pressed',soundOn);$('waves').style.display=soundOn?'':'none';$('mute').style.display=soundOn?'none':'';$('mute').removeAttribute('hidden')};
-$('sound').onclick=()=>{soundOn=!soundOn;store.set('qp-sound',soundOn?'on':'off');drawSound();if(soundOn){wakeSound();if(out)out.gain.value=.9;scribble(3,.4)}else if(out)out.gain.value=0};
+// Safari only unlocks sound from the end of a touch
+for(const t of ['touchend','pointerup','click'])document.addEventListener(t,wakeSound,true);
+$('sound').onclick=()=>{soundOn=!soundOn;store.set('qp-sound',soundOn?'on':'off');drawSound();if(soundOn){wakeSound();if(out)out.gain.value=.9;scribble(3,.4)}else{if(out)out.gain.value=0;quiet?.pause()}};
 $('look').onclick=()=>$('ref').classList.add('open');
 $('ref').addEventListener('click',e=>{
   if(e.target===done){
     const r=done.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),x=(e.clientX-r.left-(r.width-W*s)/2)/s|0,y=(e.clientY-r.top-(r.height-H*s)/2)/s|0;
-    if(x>=0&&y>=0&&x<W&&y<H){const c=ART.areas[map[y*W+x]];if(c!=null)pick(c,true)}
+    if(x>=0&&y>=0&&x<W&&y<H){const c=map&&ART[sheet].areas[map[y*W+x]];if(c!=null)pick(c,true)}
   }
   $('ref').classList.remove('open');
 });
-addEventListener('visibilitychange',()=>{if(document.hidden){finishFills();save(true)}});
+addEventListener('visibilitychange',()=>{if(document.hidden){finishFills();flush()}});
 
 /* ---------- Start ---------- */
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.onload=ok;s.onerror=no;s.src=src;document.head.append(s)});
+let opening=0;
+async function openPicture(id){
+  if(id===sheet&&map)return;
+  const turn=++opening;
+  lift();finishFills();await flush();if(turn!==opening)return;
+  map=null;
+  try{
+    if(!ART[id])await script('art/'+id+'.js');
+    const A=ART[id],[m,l]=await Promise.all([load(A.map),load(A.lines)]);if(turn!==opening)return;
+    const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m,0,0);
+    const d=g.getImageData(0,0,W,H).data,mp=new Uint8Array(N),st=new Uint32Array(258),li=new Uint32Array(N);
+    for(let i=0;i<N;i++){mp[i]=d[i*4];st[mp[i]+1]++}
+    for(let i=0;i<257;i++)st[i+1]+=st[i];
+    const at=st.slice();for(let i=0;i<N;i++)li[at[mp[i]]++]=i;
+    // The finished picture is drawn with the same pencils
+    const f=g.createImageData(W,H);for(let i=0;i<N;i++){const k=A.areas[mp[i]];if(k!=null)layer(f.data,i,k)}
+    g.putImageData(f,0,0);
+    const r=done.getContext('2d');r.fillStyle='#fffefa';r.fillRect(0,0,W,H);r.drawImage(c,0,0);r.drawImage(l,0,0);
+    const t=$('look').firstChild.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(done,0,0,126,180);
+    sheet=id;past.length=0;bytes=0;$('undo').disabled=true;
+    px32.fill(0);ctx.putImageData(img,0,0);$('lines').src=A.lines;z=1;place();
+    await restore(id);if(turn!==opening)return;
+    start=st;list=li;map=mp;                    // coloring can begin
+    store.set('qp-picture',id);
+    paint.setAttribute('aria-label','Coloring sheet: '+BOOK.pictures.find(p=>p[0]===id)[1]);
+    for(const b of $('shelf').children)b.setAttribute('aria-current',b.dataset.id===id);
+  }catch(e){console.error(e);if(turn===opening){sheet=null;note('That picture did not load. Pick it again to retry.')}}
+}
+$('shelf').innerHTML=BOOK.pictures.map(([id,t])=>`<button data-id="${id}"><img src="art/${id}.jpg" alt="" loading="lazy">${t}</button>`).join('');
+$('more').onclick=()=>$('book').showModal();
+$('shutBook').onclick=()=>$('book').close();
+$('book').addEventListener('click',e=>{if(e.target===$('book'))return $('book').close();const b=e.target.closest('[data-id]');if(b){$('book').close();openPicture(b.dataset.id)}});
 pick(pencil,true);drawSound();
-(async()=>{
-  $('lines').src=ART.lines;
-  const [m,l]=await Promise.all([load(ART.map),load(ART.lines)]);
-  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m,0,0);
-  const d=g.getImageData(0,0,W,H).data,mp=new Uint8Array(N);start=new Uint32Array(258);list=new Uint32Array(N);
-  for(let i=0;i<N;i++){mp[i]=d[i*4];start[mp[i]+1]++}
-  for(let i=0;i<257;i++)start[i+1]+=start[i];
-  const at=start.slice();for(let i=0;i<N;i++)list[at[mp[i]]++]=i;
-  // The finished picture is drawn with the same pencils
-  const f=g.createImageData(W,H);for(let i=0;i<N;i++){const k=ART.areas[mp[i]];if(k!=null)layer(f.data,i,k)}
-  g.putImageData(f,0,0);
-  const r=done.getContext('2d');r.fillStyle='#fffefa';r.fillRect(0,0,W,H);r.drawImage(c,0,0);r.drawImage(l,0,0);
-  const t=$('look').firstChild.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(done,0,0,126,180);
-  await restore();
-  map=mp;                                       // coloring can begin
-})();
+{const last=store.get('qp-picture');openPicture(BOOK.pictures.some(p=>p[0]===last)?last:'castle')}
 }
 </script></body></html>

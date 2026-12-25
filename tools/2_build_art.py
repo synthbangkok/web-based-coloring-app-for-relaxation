@@ -1,5 +1,5 @@
-# Step 2: close gaps in the outlines, give each area its reference color, write art.js.
-# Usage (same work folder, after step 1): python3 2_build_art.py /path/to/art.js
+# Step 2: close gaps in the outlines, give each area its reference color, write art/castle.js.
+# Usage (same work folder, after step 1): python3 2_build_art.py /path/to/art/castle.js
 # Gap lines and area colors below are for the castle picture.
 import sys,cv2,numpy as np,json,base64
 from scipy import ndimage as nd
@@ -56,7 +56,7 @@ H,W=lab.shape
 al=(np.round(a*15)*17).astype('uint8')
 bgra=np.dstack([np.full_like(al,52),np.full_like(al,38),np.full_like(al,43),al]);bgra[al==0]=0
 e=lambda im:'data:image/png;base64,'+base64.b64encode(cv2.imencode('.png',im,[16,9])[1]).decode()
-s='// Generated from the drawing: outlines, an area map (pixel value = area number), and each area\'s reference color.\nconst ART = {\n  w: %d, h: %d,\n  pencils: %s,\n  areas: %s,\n  lines: "%s",\n  map: "%s"\n};\n'%(W,H,json.dumps([[a,b] for a,b in P.items()]),json.dumps(cols),e(bgra),e(lab))
+s='// Generated: outlines, an area map (pixel value = area number), and each area\'s reference pencil.\nART["castle"] = {\n  areas: %s,\n  lines: "%s",\n  map: "%s"\n};\n'%(json.dumps(cols),e(bgra),e(lab))
 open(sys.argv[1],'w').write(s);print(W,H,len(cols),len(s))
 c=np.array([[255,255,255]]*256,'uint8')
 for i,z in enumerate(cols):
