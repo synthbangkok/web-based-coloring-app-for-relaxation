@@ -2,7 +2,7 @@
 
 ## Open items (read first)
 - [ ] Test on a real iPad and iPhone in Safari: drawing, Apple Pencil, palm rejection, sound in silent mode. So far tested only in Chrome at those sizes.
-- [ ] Confirm the softer "Soft pencil" sound is gentle enough. It was called too intense three times.
+- [ ] Confirm the softer "Soft pencil" sound is gentle enough. The two earlier pencil versions were called too intense.
 - [ ] Pick a favorite sound as the default, and remove any not wanted.
 - [ ] No way yet to save a finished page as an image.
 - [ ] Coloring stays in one browser. Decide whether iPad and iPhone should sync.
