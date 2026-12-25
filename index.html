@@ -131,7 +131,7 @@ const show=(b)=>{if(b[2]>=b[0])ctx.putImageData(img,0,0,b[0],b[1],b[2]-b[0]+1,b[
 const grow=(b,c)=>{b[0]=Math.min(b[0],c[0]);b[1]=Math.min(b[1],c[1]);b[2]=Math.max(b[2],c[2]);b[3]=Math.max(b[3],c[3])};
 
 /* ---------- Pencil sound, made live from filtered noise ---------- */
-let ac,noise,out,rub,rubTone,rubLevel=0,quiet;
+let ac,noise,out,bus,rub,rubTone,rubLevel=0,quiet;
 // iPhone and iPad mute web audio in silent mode unless the page counts as media playback.
 // Newer versions have a setting for it; older ones need a (silent) sound file kept playing.
 function asMedia(){
@@ -152,17 +152,18 @@ function wakeSound(){
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     ac=new AC();
     const n=ac.sampleRate*3;noise=ac.createBuffer(1,n,ac.sampleRate);
-    const d=noise.getChannelData(0);let e=0,slow=0;
-    for(let i=0;i<n;i++){                       // tiny catches of lead on paper fibres
-      if(Math.random()<700/ac.sampleRate)e=Math.max(e,.3+Math.random()*.7);
-      e*=1-260/ac.sampleRate;slow+=(Math.random()-.5-slow)*.0012;
-      d[i]=(Math.random()*2-1)*(.16+e)*(1+slow*8);
+    const d=noise.getChannelData(0);let e=0,air=0,slow=0;
+    for(let i=0;i<n;i++){                       // airy noise with faint, rounded paper texture
+      const w=Math.random()*2-1;air+=(w-air)*.25;
+      if(Math.random()<220/ac.sampleRate)e+=(.25+Math.random()*.35)*(1-e);
+      e*=1-90/ac.sampleRate;slow+=(Math.random()-.5-slow)*.0006;
+      d[i]=air*(.75+e*.6)*(1+slow*6);
     }
     const f=(type,freq,q,g)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=freq;b.Q.value=q;b.gain.value=g||0;return b};
     out=ac.createGain();out.gain.value=.9;
-    const hp=f('highpass',500,.5),body=f('peaking',900,.8,5),lp=f('lowpass',8000,.5),warm=f('peaking',1900,.7,4),push=ac.createGain(),soft=ac.createWaveShaper();
-    push.gain.value=2.2;soft.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*1.6)*.95); // loud, but never harsh clipping
-    out.connect(hp).connect(body).connect(warm).connect(lp).connect(push).connect(soft).connect(ac.destination);
+    const hp=f('highpass',260,.5),lp=f('lowpass',2600,.4),lp2=f('lowpass',4200,.4);
+    bus=ac.createGain();bus.gain.value=1.5;
+    out.connect(hp).connect(lp).connect(lp2).connect(bus).connect(ac.destination);
     [rub,rubTone]=voice();
   }
   if(ac.state!=='running')ac.resume().catch(()=>{});
@@ -170,34 +171,45 @@ function wakeSound(){
 function voice(stopAt){
   const s=ac.createBufferSource(),t=ac.createBiquadFilter(),g=ac.createGain();
   s.buffer=noise;s.loop=true;s.playbackRate.value=.85+Math.random()*.3;
-  t.type='bandpass';t.Q.value=.6;t.frequency.value=2800;g.gain.value=0;
+  t.type='bandpass';t.Q.value=.6;t.frequency.value=1300;g.gain.value=0;
   s.connect(t).connect(g).connect(out);s.start(0,Math.random()*2.5);if(stopAt)s.stop(stopAt);
   return [g.gain,t.frequency,s];
 }
 // One back-and-forth scribble; stroke n matches band n of the fill animation
 function scribble(n,secs,erase){
   if(!soundOn||!ac)return;
-  const t0=ac.currentTime+.01,d=secs/n,[g,f]=voice(t0+secs+.2);
+  const t0=ac.currentTime+.01,d=secs/n,[g,f]=voice(t0+secs+.3);
   g.setValueAtTime(0,t0);
-  for(let i=0;i<n;i++){
-    const t=t0+i*d,v=(erase?.35:.6)*(.75+Math.random()*.4)*(i%2?.8:1);
-    f.setValueAtTime((erase?1100:i%2?3500:2600)*(.92+Math.random()*.16),t);
-    g.linearRampToValueAtTime(v,t+d*.35);g.linearRampToValueAtTime(v*.8,t+d*.7);g.linearRampToValueAtTime(v*.07,t+d*.98);
+  for(let i=0;i<n;i++){                         // each stroke swells and fades like a breath
+    const t=t0+i*d,v=(erase?.5:.8)*(.85+Math.random()*.25)*(i%2?.8:1);
+    f.setTargetAtTime((erase?650:i%2?1500:1150)*(.95+Math.random()*.1),t,d*.25);
+    g.linearRampToValueAtTime(v*.8,t+d*.3);g.linearRampToValueAtTime(v,t+d*.5);g.linearRampToValueAtTime(v*.8,t+d*.7);g.linearRampToValueAtTime(v*.22,t+d);
   }
-  g.linearRampToValueAtTime(0,t0+secs+.05);
+  g.linearRampToValueAtTime(0,t0+secs+.15);
+  if(!erase)chime(t0);
+}
+// A tiny thumb-piano note, wandering up and down a scale where every note fits
+const scale=[523.25,587.33,659.25,783.99,880,1046.5];let step5=2;
+function chime(t){
+  step5=clamp(step5+[-2,-1,1,2][Math.random()*4|0],0,5);
+  for(const [k,v,len] of [[1,.09,1.1],[2,.018,.5],[5.4,.006,.09]]){
+    const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=scale[step5]*k;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    o.connect(g).connect(bus);o.start(t);o.stop(t+len+.05);
+  }
 }
 let rubbing=0;
 function rubLoop(){
   if(!ac)return rubbing=0;
-  rub.setTargetAtTime(rubLevel,ac.currentTime,.018);
-  rubLevel*=.85;if(rubLevel<.002){rubLevel=0;rub.setTargetAtTime(0,ac.currentTime,.02);return rubbing=0}
+  rub.setTargetAtTime(rubLevel,ac.currentTime,.045);
+  rubLevel*=.9;if(rubLevel<.002){rubLevel=0;rub.setTargetAtTime(0,ac.currentTime,.02);return rubbing=0}
   rubbing=requestAnimationFrame(rubLoop);
 }
 function rubAt(speed,p){                        // speed in screen px per ms
   if(!soundOn||!ac)return;
   const s=clamp(speed/1.6,0,1),er=pencil===ERASER;
-  rubLevel=Math.max(rubLevel,(er?.45:.75)*(s>.01?.3+.7*Math.sqrt(s):0)*(.6+p*.5));
-  rubTone.setTargetAtTime(er?800+500*s:1900+2200*s,ac.currentTime,.03);
+  rubLevel=Math.max(rubLevel,(er?.5:.8)*(s>.01?.35+.65*Math.sqrt(s):0)*(.6+p*.5));
+  rubTone.setTargetAtTime(er?600+200*s:1000+700*s,ac.currentTime,.09);
   if(!rubbing)rubLoop();
 }
 
@@ -241,7 +253,7 @@ function fill(a){
   fills.get(a)?.end();remember(a);
   const P=pixels(a),c=pencil,n=P.length;let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
   for(const i of P){const x=i%W,y=i/W|0,u=x*-DY+y*DX,v=x*DX+y*DY;if(u<u0)u0=u;if(u>u1)u1=u;if(v<v0)v0=v;if(v>v1)v1=v}
-  const bands=clamp(Math.round((u1-u0)/45),3,14),secs=bands*.125,B=240;
+  const bands=clamp(Math.round((u1-u0)/45),3,14),secs=bands*.17,B=240;
   scribble(bands,secs,c===ERASER);
   // Each pixel gets the moment the pencil reaches it, zigzagging across the area
   const when=new Uint8Array(n),count=new Uint32Array(B+1);
@@ -347,7 +359,7 @@ $('zoom').onclick=()=>{if(z>1.05){z=1;place()}else{zoomAt(2.5,stage.clientWidth/
 const drawSound=()=>{$('sound').setAttribute('aria-pressed',soundOn);$('waves').style.display=soundOn?'':'none';$('mute').style.display=soundOn?'none':'';$('mute').removeAttribute('hidden')};
 // Safari only unlocks sound from the end of a touch
 for(const t of ['touchend','pointerup','click'])document.addEventListener(t,wakeSound,true);
-$('sound').onclick=()=>{soundOn=!soundOn;store.set('qp-sound',soundOn?'on':'off');drawSound();if(soundOn){wakeSound();if(out)out.gain.value=.9;scribble(3,.4)}else{if(out)out.gain.value=0;quiet?.pause()}};
+$('sound').onclick=()=>{soundOn=!soundOn;store.set('qp-sound',soundOn?'on':'off');drawSound();if(soundOn){wakeSound();if(out)out.gain.value=.9;scribble(3,.6)}else{if(out)out.gain.value=0;quiet?.pause()}};
 $('look').onclick=()=>$('ref').classList.add('open');
 $('ref').addEventListener('click',e=>{
   if(e.target===done){
