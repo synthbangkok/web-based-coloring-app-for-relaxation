@@ -31,3 +31,4 @@
 ## Later the same day: welcome panel and Thai
 - A welcome panel invites people to pick a sound every time the app opens. It also gives the first tap that iPads need before sound can play.
 - English and Thai, switched from the welcome panel or the top bar. First visit follows the device language, then the choice is remembered.
+- Pencils redrawn flat and minimal (one color plus a pale band, on a light tray). The shaded wooden ones looked "a bit analog" to the owner.
