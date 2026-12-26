@@ -29,4 +29,4 @@ Never rename a picture id: saved coloring depends on it. Keep pencil order, and 
 
 ## Where it lives
 - GitHub, branch `main` (public).
-- A private Claude artifact, updated separately. A push does not update it: https://claude.ai/artifact/LTKqbgbYEjS2XScu2N6vBg
+- A private Claude artifact, updated separately. A push does not update it: https://claude.ai/artifact/KHLxv7s7WDWN7mKGQDXExQ
